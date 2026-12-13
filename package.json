@@ -1,6 +1,6 @@
 {
   "name": "@aiwayds/dsh-agent-dispatch",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "description": "dsh plugin: Jev-guided dispatch advice — before a turn starts, a TypeSafe Jev call decides whether the task belongs to a registered agent and which one, then injects a four-line, ignore-if-unsuited recommendation. Jev-optional: no key means silence.",
   "keywords": [
     "dsh",
@@ -21,14 +21,14 @@
     "node": "^24.22.3 || >=26.13.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.2.0-rc.2"
+    "@deepseek-ai/dsh": ">=0.3.0-rc.1 <0.4.0"
   },
   "dependencies": {
     "@aiwayds/dsh-jev-core": "^0.2.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.1.0",
-    "@deepseek-ai/dsh-agent": "0.2.2-rc.2",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.1",
     "@types/node": "^24.0.0",
     "typescript": "~5.9.0"
   },
