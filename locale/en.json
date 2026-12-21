@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-agent-dispatch",
+    "description": "Jev-guided dispatch advice: whether to delegate, and to which registered agent.",
+    "detail": "detail/DETAIL.md"
+  }
+}
