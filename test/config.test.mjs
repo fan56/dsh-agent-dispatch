@@ -80,16 +80,16 @@ test('autoKeywords default to the shipped bilingual dictionary, non-empty by con
 })
 
 /**
- * The backticked list under the README's non-ASCII dictionary bullet, through
- * the ASCII bullet that follows it. Parsing stops at the first line that is
- * neither a bullet nor an indented continuation, so the prose after the list
- * (which quotes single characters) is not collected.
- * @param text - a README's full text.
+ * The backticked list under the configuration doc's non-ASCII dictionary
+ * bullet, through the ASCII bullet that follows it. Parsing stops at the first
+ * line that is neither a bullet nor an indented continuation, so the prose
+ * after the list (which quotes single characters) is not collected.
+ * @param text - a configuration doc's full text.
  */
-function dictionaryFromReadme(text) {
+function dictionaryFromDoc(text) {
   const lines = text.split('\n')
   const start = lines.findIndex((line) => /^- .*(非 ASCII|non-ASCII)/.test(line))
-  assert.notEqual(start, -1, 'the README must document the default dictionary')
+  assert.notEqual(start, -1, 'the configuration doc must document the default dictionary')
   const out = []
   for (let i = start; i < lines.length; i += 1) {
     const line = lines[i]
@@ -99,14 +99,14 @@ function dictionaryFromReadme(text) {
   return out
 }
 
-test('both READMEs list the shipped dictionary word for word, in order', async () => {
+test('both configuration docs list the shipped dictionary word for word, in order', async () => {
   const { readFile } = await import('node:fs/promises')
   const { DEFAULT_AUTO_KEYWORDS } = await import('../lib/index.js')
   const shipped = [...DEFAULT_AUTO_KEYWORDS]
   assert.ok(shipped.length > 60, 'the dictionary is a list, not a token set')
-  for (const file of ['README.md', 'README.en.md']) {
+  for (const file of ['docs/configuration.md', 'docs/configuration.en.md']) {
     const text = await readFile(new URL(`../${file}`, import.meta.url), 'utf8')
-    assert.deepEqual(dictionaryFromReadme(text), shipped, file)
+    assert.deepEqual(dictionaryFromDoc(text), shipped, file)
   }
 })
 
