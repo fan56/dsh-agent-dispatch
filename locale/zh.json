@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-agent-dispatch",
+    "description": "事前派发建议：回合开始前判断该不该派、派给哪个已注册 agent。",
+    "detail": "detail/DETAIL.zh.md"
+  }
+}
