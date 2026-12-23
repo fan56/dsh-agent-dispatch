@@ -51,6 +51,7 @@ import { buildState, taskExcerpt, type DispatchMessage } from './redact.ts'
 import { agentOptions, buildQuestions, findKeyword, findTrigger, resolvePick, type KeywordHit, type Trigger } from './rubric.ts'
 import { loadRoster, resolveAgentsDir, type Roster } from './roster.ts'
 import { renderAdvice, renderHold, renderSkip, renderUnavailable } from './render.ts'
+import { buildDispatchTextSummary, mountUiSurface, resolveUiSurface, type DispatchUiSnapshot } from './ui-surface.ts'
 
 /**
  * Test seams. Every one of them exists because the thing it replaces is either
@@ -139,6 +140,13 @@ export function apply(ctx: Context, input: unknown = {}, deps: DispatchDeps = {}
   }
 
   if (config.mode === 'off') {
+    const env = deps.env ?? process.env
+    const keySources: KeySources = {
+      env,
+      ...(deps.apiKey !== undefined ? { apiKey: deps.apiKey } : {}),
+      ...(deps.keychainRunner !== undefined ? { keychainRunner: deps.keychainRunner } : {}),
+    }
+    attachUiSurface(ctx, config, env, keySources)
     // Opt-in starting point: register nothing, share nothing, cost nothing.
     logger.info?.(`${PLUGIN_NAME}: mode off; not listening`)
     return
@@ -150,6 +158,7 @@ export function apply(ctx: Context, input: unknown = {}, deps: DispatchDeps = {}
     ...(deps.apiKey !== undefined ? { apiKey: deps.apiKey } : {}),
     ...(deps.keychainRunner !== undefined ? { keychainRunner: deps.keychainRunner } : {}),
   }
+  attachUiSurface(ctx, config, env, keySources)
   if (!isConfigured(keySources)) {
     // jev-optional leg #1: no key configured. Silent for the whole session —
     // one info at boot, no listener registered, zero runtime output. Same
@@ -392,6 +401,120 @@ function verdictRecord(input: {
   }
 }
 
+/**
+ * Mount the optional Tier-A `ctx.uiSurface` integration and soft-register the
+ * `/dsh-agent-dispatch` command (for `/dsh-agent-dispatch ui` / status fallback)
+ * without adding a hard `inject` dependency or touching hosts that lack either.
+ */
+function attachUiSurface(
+  ctx: Context,
+  config: DispatchConfig,
+  env: NodeJS.ProcessEnv,
+  keySources: KeySources,
+): void {
+  const agentsRoot = resolveAgentsDir(config.agentsDir, env)
+  const snapshotFromRoster = (roster: Roster): DispatchUiSnapshot => {
+    const configured = isConfigured(keySources)
+    return {
+      enabled: config.mode !== 'off' && configured,
+      mode: config.mode,
+      configured,
+      agentsDir: agentsRoot,
+      toolName: config.toolName,
+      provider: config.provider,
+      model: config.model,
+      triggers: config.triggers,
+      autoKeywordsCount: config.autoKeywords.length,
+      thresholds: config.thresholds,
+      timeoutMs: config.timeoutMs,
+      stateChars: config.stateChars,
+      logDir: loggingEnabled(config) ? config.logDir : null,
+      skipSubagentSessions: config.skipSubagentSessions,
+      includeDismissLine: config.includeDismissLine,
+      roster,
+    }
+  }
+  const getSnapshot = async (): Promise<DispatchUiSnapshot> => snapshotFromRoster(await loadRoster(agentsRoot))
+
+  const hasSurface = resolveUiSurface(ctx) !== undefined
+  const ui = hasSurface
+    ? mountUiSurface({
+        ctx,
+        getSnapshot,
+        initialSnapshot: snapshotFromRoster({ agents: [], broken: [] }),
+      })
+    : mountUiSurface({ ctx, getSnapshot })
+
+  if (ui.active) {
+    const host = ctx as unknown as {
+      effect?: (fn: () => (() => void) | void, label?: string) => void
+      on?: (event: string, listener: () => void) => void
+    }
+    if (typeof host.effect === 'function') {
+      host.effect(() => () => ui.dispose(), `${PLUGIN_NAME}: uiSurface`)
+    } else {
+      host.on?.('dispose', () => ui.dispose())
+    }
+  }
+
+  const mountCommand = (cmdCtx: unknown): void => {
+    if (cmdCtx === null || typeof cmdCtx !== 'object') return
+    const host = cmdCtx as {
+      get?: (key: string) => unknown
+      commands?: { register?: (def: unknown) => () => void }
+      effect?: (fn: () => (() => void) | void, label?: string) => void
+      on?: (event: string, listener: () => void) => void
+    }
+    let commands: { register?: (def: unknown) => () => void } | undefined
+    try {
+      commands = host.get?.('commands') as { register?: (def: unknown) => () => void } | undefined
+    } catch {
+      commands = undefined
+    }
+    if (commands === undefined) {
+      try {
+        commands = host.commands
+      } catch {
+        commands = undefined
+      }
+    }
+    if (typeof commands?.register !== 'function') return
+    const registerFn = commands.register.bind(commands)
+    const def = {
+      name: PLUGIN_NAME,
+      description: 'Inspect agent dispatch status, roster, and policy',
+      input: { hint: '[ui|status]' },
+      handler: async (invocation: { rawInput?: string }) => {
+        const arg = (invocation?.rawInput ?? '').trim().toLowerCase()
+        if ((arg === 'ui' || arg === 'panel') && ui.active) {
+          ui.openPanel()
+          return { kind: 'success', text: 'Opened Agent Dispatch panel.' }
+        }
+        return { kind: 'success', text: buildDispatchTextSummary(await getSnapshot()) }
+      },
+    }
+    try {
+      if (typeof host.effect === 'function') {
+        host.effect(() => registerFn(def), `${PLUGIN_NAME}: /${PLUGIN_NAME}`)
+      } else {
+        const disposeCmd = registerFn(def)
+        if (typeof disposeCmd === 'function') host.on?.('dispose', disposeCmd)
+      }
+    } catch {
+      // Never fail plugin boot over optional slash-command registration.
+    }
+  }
+
+  const ctxAny = ctx as unknown as {
+    inject?: (services: string[], callback: (cctx: unknown) => void) => void
+  }
+  if (typeof ctxAny.inject === 'function') {
+    ctxAny.inject(['commands'], mountCommand)
+  } else {
+    mountCommand(ctx)
+  }
+}
+
 export default apply
 
 export * from './config.ts'
@@ -402,3 +525,4 @@ export * from './rubric.ts'
 export * from './policy.ts'
 export * from './render.ts'
 export * from './log.ts'
+export * from './ui-surface.ts'

@@ -1,6 +1,6 @@
 {
   "name": "@aiwayds/dsh-agent-dispatch",
-  "version": "0.3.3",
+  "version": "0.3.5",
   "description": "Jev-guided dispatch advice: whether to delegate, and to which registered agent.",
   "keywords": [
     "dsh",
