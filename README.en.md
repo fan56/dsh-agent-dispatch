@@ -6,7 +6,6 @@
   **Before each turn reaches the model, ask [TypeSafe Jev](https://typesafe.ai) once — should this be delegated, and to which registered agent — and append a four-line, ignore-if-unsuited recommendation only when the verdict clears the thresholds. No key means total silence.**
 
   [![npm version](https://img.shields.io/npm/v/@aiwayds/dsh-agent-dispatch.svg?label=npm)](https://www.npmjs.com/package/@aiwayds/dsh-agent-dispatch)
-  [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/fan56/dsh-agent-dispatch/blob/main/LICENSE)
   [![dsh peer](https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.1-2A7BFF.svg)](https://github.com/fan56/dsh-agent-dispatch)
 
   [中文](./README.md) | English
@@ -68,4 +67,4 @@ The full configuration table (14 keys + 6 thresholds), the `autoKeywords` dictio
 
 ---
 
-*License: MIT. Author fan56.*
+Licensed under the [Apache 2.0-NC License](./LICENSE) (identifier: LicenseRef-Apache-2.0-NC; NC = No Claude, not Non-Commercial). Source-available, not OSI-approved open source. The license text comes from [try-works/apachenc](https://github.com/try-works/apachenc) with its optional automated-agent notice removed. Copyright 2026 fan56.

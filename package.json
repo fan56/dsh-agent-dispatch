@@ -16,7 +16,7 @@
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "icon": "./icon.svg",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": "^24.22.3 || >=26.13.1"
   },
@@ -45,7 +45,8 @@
     "README.md",
     "README.en.md",
     "locale/*.json",
-    "detail"
+    "detail",
+    "LICENSE"
   ],
   "scripts": {
     "link-closure": "node scripts/link-dsh-closure.mjs",
