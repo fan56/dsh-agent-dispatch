@@ -1,6 +1,6 @@
 {
   "name": "@aiwayds/dsh-agent-dispatch",
-  "version": "0.3.5",
+  "version": "0.4.0",
   "description": "Jev-guided dispatch advice: whether to delegate, and to which registered agent.",
   "keywords": [
     "dsh",
@@ -21,14 +21,14 @@
     "node": "^24.22.3 || >=26.13.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.3.0-rc.1 <0.4.0"
+    "@deepseek-ai/dsh": ">=0.4.0-rc.1 <0.5.0"
   },
   "dependencies": {
     "@aiwayds/dsh-jev-core": "^0.2.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.4",
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-agent": "0.4.0-rc.1",
     "@types/node": "^24.0.0",
     "typescript": "~5.9.0"
   },
